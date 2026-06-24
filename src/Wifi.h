@@ -1,0 +1,36 @@
+//
+// Created by wenoysd on 01/06/2026.
+//
+
+#ifndef NOT_ESPECIAL_VISION_WIFI_H
+#define NOT_ESPECIAL_VISION_WIFI_H
+#include <WiFiClientSecure.h>
+#include <HTTPClient.h>
+#include <Arduino.h>
+
+class Wifi
+{
+
+
+
+private:
+    char* ssid;
+    char* password;
+
+public:
+    Wifi(char* ssid, char* password);
+
+    bool changePassword(char* password);
+
+    bool changeSSID(char* ssid);
+
+    bool connectWifi();
+
+    void scanList();
+
+    void sendBase64ToGemini(String base64ImageString);
+
+};
+
+
+#endif //NOT_ESPECIAL_VISION_WIFI_H
