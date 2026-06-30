@@ -27,14 +27,24 @@
 #define HREF_GPIO_NUM     47
 #define PCLK_GPIO_NUM     13
 
+enum VisionMode {
+    MODE_NIGHT_SCAN,
+    MODE_CLOSE_READING,
+    MODE_LANDSCAPE_AMBIENT
+};
 
 
 class Camera
 {
+private:
+    sensor_t * s;
+    camera_config_t config;
+
 public:
     Camera();
 
     String takePhoto64();
+    void applyVisionMode(VisionMode mode);
 
 
 };

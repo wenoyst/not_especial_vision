@@ -28,8 +28,9 @@ public:
 
     void scanList();
 
-    void sendBase64ToGemini(String base64ImageString);
+    String sendBase64ToGemini(String base64ImageString, String Prompt);
 
+    void sendStringToTTS(String response);
 };
 
 

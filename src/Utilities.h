@@ -5,12 +5,37 @@
 #ifndef NOT_ESPECIAL_VISION_UTILITIES_H
 #define NOT_ESPECIAL_VISION_UTILITIES_H
 
+#include <Arduino.h>
+#include <ArduinoJson.h>
 
 class Utilities
 {
 public:
-    static char* getCharInput();
+    char* getCharInput();
+
+    Utilities();
+
+
+    String nightPrompt; // prompt modo noturno
+    String shortPrompt; // prompt "macro"
+    String landscapePrompt; // prompt paisagem
+
+
+    static String extractCleanText(String rawJsonResponse);
+
+
+
+
+
+
+
+
 };
+
+
+
+
+
 
 
 #endif //NOT_ESPECIAL_VISION_UTILITIES_H

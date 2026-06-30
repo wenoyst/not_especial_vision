@@ -6,7 +6,7 @@
 
 
 
-String  Camera::takePhoto64()
+String Camera::takePhoto64()
 {
     Serial.println("Capturando foto...");
 
@@ -50,8 +50,11 @@ String  Camera::takePhoto64()
 
 
 Camera::Camera() {
+
+
+
     while(!Serial) { delay(10); }
-    camera_config_t config;
+
     config.ledc_channel = LEDC_CHANNEL_0;
     config.ledc_timer = LEDC_TIMER_0;
     config.pin_d0 = Y2_GPIO_NUM;
@@ -70,18 +73,87 @@ Camera::Camera() {
     config.pin_sccb_scl = SIOC_GPIO_NUM;
     config.pin_pwdn = PWDN_GPIO_NUM;
     config.pin_reset = RESET_GPIO_NUM;
-    config.xclk_freq_hz = 20000000;
+    config.xclk_freq_hz = 10000000;
 
-    // JPEG configuration
+
+
+    // Formato JPEG para envio rapido
     config.pixel_format = PIXFORMAT_JPEG;
 
-    // Keep resolution low (QVGA 320x240) to save memory during Base64 conversion
-    config.frame_size = FRAMESIZE_QVGA;
-    config.jpeg_quality = 12; // Lower number = higher quality (10-63)
-    config.fb_count = 1;
+    // Framesize QXGA para ter o max de qualidade possivel
+    config.frame_size = FRAMESIZE_QXGA;
+    config.jpeg_quality = 10; // qualidade do jpeg
+    config.fb_count = 2;
 
     // Initialize the Camera
     esp_err_t err = esp_camera_init(&config);
 
+
+
+
+
+    s = esp_camera_sensor_get();
+    if (s != NULL) {
+        s->set_whitebal(s, 1);       // Habilitar Basic White Balance
+        s->set_awb_gain(s, 1);       // Habilitar Auto White Balance Gain
+
+        //
+        s->set_wb_mode(s, 2);        // 0:Auto, 1:Sunny, 2:Office/Fluorescent, 3:Cloudy
+
+        // Brilho e contraste
+        s->set_brightness(s, 2);     // Varia de -2 to 2
+        s->set_contrast(s, 1);       // Varia de  -2 to 2
+    }
+
+
+
+
+    for (int i = 0; i < 15; i++) {
+        // Aquecer a camera?
+    }
+
     Serial.println("Camera inicializada com sucesso.");
 }
+
+void Camera::applyVisionMode(VisionMode mode)
+{
+
+
+
+    // Diminuir o ganho para zero
+    s->set_gain_ctrl(s, 0);  // Desabilitar Auto Gain Control
+    s->set_agc_gain(s, 0);   // Ganho 0
+
+    switch (mode) {
+    case MODE_NIGHT_SCAN:
+        s->set_exposure_ctrl(s, 0);  // Desabilitar auto-exposição
+        s->set_aec_value(s, 1200);   // Maximizar stutter time
+        s->set_whitebal(s, 0);       // Disabilitar auto-balançeamento
+        s->set_wb_mode(s, 0);        // Colocar white-balance como zero
+
+        Serial.println("Modo Noturno");
+        break;
+
+    case MODE_CLOSE_READING:
+        s->set_exposure_ctrl(s, 0);  // Habilitar Auto Exposição
+        s->set_aec_value(s, 400);    // Exposição média
+        s->set_whitebal(s, 1);       // Habilitar auto balanceamento
+        s->set_wb_mode(s, 3);        // White balance Modo 3 =
+
+        Serial.println("Macro");
+        break;
+
+    case MODE_LANDSCAPE_AMBIENT:
+        s->set_exposure_ctrl(s, 1);  // Habilitar auto Exposição
+        s->set_whitebal(s, 1);       // Habilitar auto balanceamento
+        s->set_wb_mode(s, 1);        // White balance modo 1
+
+        Serial.println("Paisagem");
+        break;
+    }
+
+    // Delay
+    delay(250);
+
+}
+

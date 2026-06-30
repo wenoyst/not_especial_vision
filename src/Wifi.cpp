@@ -5,11 +5,14 @@
 #include "Wifi.h"
 #include <WiFi.h>
 
+#include "Utilities.h"
+
 
 Wifi::Wifi(char* ssid, char* password)
 {
    this->password = password;
     this->ssid = ssid;
+    Serial.begin(115200);
 
 };
 
@@ -79,12 +82,12 @@ void Wifi::scanList()
 }
 
 
-const char* gemini_api_key = "AQ.Ab8RN6Ii9ml3ssBDryKB27s-LjPf0G2SOM9WSAYxpUijwz_urA";
+const char* gemini_api_key = "AIzaSyA_FTIr8NGIlbSlK_TK66PkdLxvK672JU4";
 
 // Função que pede como requisito uma imagem em base64 para enviar para o gemini
 
-void Wifi::sendBase64ToGemini(String base64ImageString) {
-
+String Wifi::sendBase64ToGemini(String base64ImageString, String Prompt) {
+    String response;
     WiFiClientSecure client;
     client.setInsecure(); // pular certificado SSL
 
@@ -107,7 +110,9 @@ void Wifi::sendBase64ToGemini(String base64ImageString) {
 
         // 2. construir a string json parte por parte
         String payload = "{\"contents\":[{\"parts\":[";
-        payload += "{\"text\":\"Descreva o que você ve nessa imagem.\"},";
+        payload += "{\"text\": \"";
+        payload += Prompt;
+        payload += "\"},";
         payload += "{\"inline_data\":{\"mime_type\":\"image/jpeg\",\"data\":\"" + base64ImageString + "\"}}";
         payload += "]}]}";
 
@@ -143,9 +148,7 @@ void Wifi::sendBase64ToGemini(String base64ImageString) {
 
         // Now handle the final result
         if (httpResponseCode == 200) {
-            String response = https.getString();
-            Serial.println("\n--- RESPOSTA DO GEMINI ---");
-            Serial.println(response);
+            response = https.getString();
         } else {
             Serial.printf("Falha após todas as tentativas. Código de erro: %d\n", httpResponseCode);
             Serial.println(https.getString()); // Print the exact error message
@@ -157,6 +160,15 @@ void Wifi::sendBase64ToGemini(String base64ImageString) {
     } else {
         Serial.println("Não foi possível se conectar ao server.");
     }
+
+    return response;
 }
 
 
+void Wifi::sendStringToTTS(String response)
+{
+
+
+    Serial.println("\n--- RESPOSTA DO GEMINI ---");
+ Serial.println(Utilities::extractCleanText(response));
+}
