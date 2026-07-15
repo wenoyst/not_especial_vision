@@ -82,7 +82,7 @@ void Wifi::scanList()
 }
 
 
-const char* gemini_api_key = "AIzaSyA_FTIr8NGIlbSlK_TK66PkdLxvK672JU4";
+const char* gemini_api_key = "";
 
 // Função que pede como requisito uma imagem em base64 para enviar para o gemini
 

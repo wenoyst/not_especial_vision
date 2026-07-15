@@ -6,7 +6,7 @@
 #include "Led.h"
 #include "Utilities.h"
 #include "Wifi.h"
-
+#include "SignInference.h"
 
 
 char* ssid = "america";
@@ -69,7 +69,14 @@ void loop() {
                 wifizito.sendStringToTTS(wifizito.sendBase64ToGemini(camerazita.takePhoto64(), utilities.landscapePrompt));
             }
 
-            else if (receivedNumber == 4) {}
+            else if (receivedNumber == 4)
+            {
+                SignInference detector;
+                detector.run();
+
+
+
+            }
 
             else Serial.println("Invalid mode.");
         }
